@@ -1,4 +1,5 @@
 ﻿
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.Data.SqlClient;
 using SevenEleven.Core.Models;
 
@@ -113,5 +114,63 @@ namespace SevenEleven.Core.Repositories
             return overview;
         }
 
+        //UC 3: getInventoryByProduct()
+
+        public Inventory? GetInventoryByProduct(int storeId, int productId)
+        {
+            const string sql = @"
+                SELECT InventoryId, ProductId, StoreId, Quantity, MinimumStock, LastUpdated
+                FROM Inventory
+                WHERE StoreId = @StoreId AND ProductId = @ProductId";
+
+            using SqlConnection connection = new(_connectionString);
+            using SqlCommand command = new(sql, connection);
+
+            command.Parameters.AddWithValue("@StoreId", storeId);
+            command.Parameters.AddWithValue("@ProductId", productId);
+
+            connection.Open();
+
+            using SqlDataReader reader = command.ExecuteReader();
+
+            if(!reader.Read())
+                return null;
+
+            return new Inventory
+            {
+                InventoryId = reader.GetInt32(0),
+                ProductId = reader.GetInt32(1),
+                StoreId = reader.GetInt32(2),
+                Quantity = reader.GetInt32(3),
+                MinimumStock = reader.GetInt32(4),
+                LastUpdated = reader.GetDateTime(5)
+            };
+        }
+        
+        public void SaveInventoryChange(Inventory inventory)
+        {
+
+            const string sql = @"
+                    UPDATE Inventory
+                    SET Quantity = @Quantity,
+                        MinimumStock = @MinimumStock,
+                        LastUpdated = @LastUpdated
+                    WHERE InventoryId = @InventoryId";
+            using SqlConnection connection = new(_connectionString);
+            using SqlCommand command = new(sql, connection);
+            command.Parameters.AddWithValue("@Quantity", inventory.Quantity);
+            command.Parameters.AddWithValue("@MinimumStock", inventory.MinimumStock);
+            command.Parameters.AddWithValue("@LastUpdated", inventory.LastUpdated);
+            command.Parameters.AddWithValue("@InventoryId", inventory.InventoryId);
+            connection.Open();
+
+            int rows = command.ExecuteNonQuery();
+            if (rows == 0)
+            {
+                throw new InvalidOperationException(
+                    $"No inventory record found with InventoryId {inventory.InventoryId}.");
+            }
+
+        }
     }
 }

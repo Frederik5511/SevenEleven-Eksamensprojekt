@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using SevenEleven.Core.Repositories;
 using SevenEleven.WPF.ViewModels;
 using SevenEleven.WPF.Views;
@@ -27,6 +27,8 @@ namespace SevenEleven.WPF
             InventoryView.DataContext = viewModel;
             OrderView.DataContext = new OrderViewModel(repository, new OrderRepository(connectionString));
             ReceivingView.DataContext = new ReceivingViewModel(repository);
+            SeasonView.DataContext = new SeasonViewModel(new SeasonRepository(connectionString));
+
             ProductRepository productRepository = new ProductRepository(connectionString);
             ProductService productService = new ProductService(productRepository);
             CreateProductViewModel formViewModel = new CreateProductViewModel(productService);

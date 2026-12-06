@@ -1,0 +1,88 @@
+<UserControl x:Class="SevenEleven.WPF.Views.SeasonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </UserControl.Resources>
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="2*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <TextBlock Text="Sæsonvarer" FontSize="25" FontWeight="Bold"/>
+            <TextBlock Text="Vælg om en vare er sæsonvare, og hvornår den er i sæson. Snart i sæson = sæsonen starter inden for 14 dage." Margin="0,4,0,0" Foreground="#667085"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,6">
+            <TextBlock Text="Varer" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Content="Opdater" Command="{Binding RefreshCommand}" Padding="12,5" DockPanel.Dock="Right"/>
+            <CheckBox Content="Vis som i varebestilling" IsChecked="{Binding ShowOnlyOrderable}" VerticalAlignment="Center" Margin="16,0,12,0" HorizontalAlignment="Right"/>
+        </DockPanel>
+
+        <DataGrid Grid.Row="2" Grid.Column="0"
+                  ItemsSource="{Binding Products}"
+                  SelectedItem="{Binding SelectedProduct}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SeasonStatus}" Value="I sæson nu">
+                            <Setter Property="Background" Value="#E5F4E4"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SeasonStatus}" Value="Snart i sæson">
+                            <Setter Property="Background" Value="#F9EEDA"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SeasonStatus}" Value="Uden for sæson">
+                            <Setter Property="Foreground" Value="#667085"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Produkt" Binding="{Binding ProductName}" Width="2*"/>
+                <DataGridTextColumn Header="Stregkode" Binding="{Binding Barcode}" Width="1.4*"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding SeasonStatus}" Width="*"/>
+                <DataGridTextColumn Header="Aktuel/næste sæson" Binding="{Binding NextSeason}" Width="1.5*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="2" BorderBrush="#D0D5DD" BorderThickness="1" Padding="14">
+            <StackPanel IsEnabled="{Binding HasSelectedProduct}">
+                <TextBlock Text="{Binding SelectedProduct.ProductName, FallbackValue='Vælg en vare i listen', TargetNullValue='Vælg en vare i listen'}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <CheckBox Content="Sæsonvare" IsChecked="{Binding IsSeasonal}" Margin="0,0,0,12"/>
+
+                <StackPanel Visibility="{Binding IsSeasonal, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Sæsonperioder" FontWeight="SemiBold"/>
+                    <ListBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" DisplayMemberPath="Period" Height="110" Margin="0,4,0,6"/>
+                    <Button Content="Slet valgt periode" Command="{Binding DeletePeriodCommand}" HorizontalAlignment="Left" Padding="10,4"/>
+
+                    <TextBlock Text="Ny periode" FontWeight="SemiBold" Margin="0,16,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock Text="I sæson fra" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                        <DatePicker Grid.Column="1" SelectedDate="{Binding StartDate}" Margin="0,0,0,6"/>
+                        <TextBlock Grid.Row="1" Text="Til og med" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <DatePicker Grid.Row="1" Grid.Column="1" SelectedDate="{Binding EndDate}"/>
+                    </Grid>
+                    <Button Content="Gem periode" Command="{Binding AddPeriodCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="16,7" Background="#D71920" Foreground="White"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="#455468"/>
+    </Grid>
+</UserControl>

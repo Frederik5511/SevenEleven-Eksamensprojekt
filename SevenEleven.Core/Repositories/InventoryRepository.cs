@@ -1,5 +1,4 @@
 ﻿
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.Data.SqlClient;
 using SevenEleven.Core.Models;
 
@@ -116,63 +115,61 @@ namespace SevenEleven.Core.Repositories
             return overview;
         }
 
-        //UC 3: getInventoryByProduct()
-
-        public Inventory? GetInventoryByProduct(int storeId, int productId)
+        public int RegisterGoodsReceipt(int storeId, int productId, int quantity)
         {
-            const string sql = @"
-                SELECT InventoryId, ProductId, StoreId, Quantity, MinimumStock, LastUpdated
-                FROM Inventory
-                WHERE StoreId = @StoreId AND ProductId = @ProductId";
+            if (quantity <= 0)
+                throw new InvalidOperationException("Antallet skal være et heltal større end 0.");
 
-            using SqlConnection connection = new(_connectionString);
-            using SqlCommand command = new(sql, connection);
-
-            command.Parameters.AddWithValue("@StoreId", storeId);
-            command.Parameters.AddWithValue("@ProductId", productId);
-
+            using SqlConnection connection = new SqlConnection(_connectionString);
             connection.Open();
+            using SqlTransaction transaction = connection.BeginTransaction();
 
-            using SqlDataReader reader = command.ExecuteReader();
-
-            if(!reader.Read())
-                return null;
-
-            return new Inventory
+            try
             {
-                InventoryId = reader.GetInt32(0),
-                ProductId = reader.GetInt32(1),
-                StoreId = reader.GetInt32(2),
-                Quantity = reader.GetInt32(3),
-                MinimumStock = reader.GetInt32(4),
-                LastUpdated = reader.GetDateTime(5)
-            };
-        }
-        
-        public void SaveInventoryChange(Inventory inventory)
-        {
+                using (SqlCommand productCommand = new SqlCommand(
+                    "SELECT COUNT(1) FROM Product WHERE ProductId = @ProductId",
+                    connection, transaction))
+                {
+                    productCommand.Parameters.Add("@ProductId", System.Data.SqlDbType.Int).Value = productId;
+                    if ((int)productCommand.ExecuteScalar()! == 0)
+                        throw new InvalidOperationException("Produktet findes ikke. Varemodtagelsen blev ikke registreret.");
+                }
 
-            const string sql = @"
-                    UPDATE Inventory
-                    SET Quantity = @Quantity,
-                        MinimumStock = @MinimumStock,
-                        LastUpdated = @LastUpdated
-                    WHERE InventoryId = @InventoryId";
-            using SqlConnection connection = new(_connectionString);
-            using SqlCommand command = new(sql, connection);
-            command.Parameters.AddWithValue("@Quantity", inventory.Quantity);
-            command.Parameters.AddWithValue("@MinimumStock", inventory.MinimumStock);
-            command.Parameters.AddWithValue("@LastUpdated", inventory.LastUpdated);
-            command.Parameters.AddWithValue("@InventoryId", inventory.InventoryId);
-            connection.Open();
+                int updatedQuantity;
+                using (SqlCommand updateCommand = new SqlCommand(@"
+UPDATE Inventory WITH (UPDLOCK, SERIALIZABLE)
+SET Quantity = Quantity + @Quantity,
+    LastUpdated = SYSDATETIME()
+OUTPUT INSERTED.Quantity
+WHERE ProductId = @ProductId AND StoreId = @StoreId;", connection, transaction))
+                {
+                    updateCommand.Parameters.Add("@Quantity", System.Data.SqlDbType.Int).Value = quantity;
+                    updateCommand.Parameters.Add("@ProductId", System.Data.SqlDbType.Int).Value = productId;
+                    updateCommand.Parameters.Add("@StoreId", System.Data.SqlDbType.Int).Value = storeId;
+                    object? result = updateCommand.ExecuteScalar();
+                    if (result is null || result == DBNull.Value)
+                    {
+                        using SqlCommand insertCommand = new SqlCommand(@"
+INSERT INTO Inventory(ProductId, StoreId, Quantity)
+OUTPUT INSERTED.Quantity
+VALUES (@ProductId, @StoreId, @Quantity);", connection, transaction);
+                        insertCommand.Parameters.Add("@ProductId", System.Data.SqlDbType.Int).Value = productId;
+                        insertCommand.Parameters.Add("@StoreId", System.Data.SqlDbType.Int).Value = storeId;
+                        insertCommand.Parameters.Add("@Quantity", System.Data.SqlDbType.Int).Value = quantity;
+                        result = insertCommand.ExecuteScalar();
+                    }
+                    updatedQuantity = (int)result!;
+                }
 
-            int rows = command.ExecuteNonQuery();
-            if (rows == 0)
-            {
-                throw new InvalidOperationException(
-                    $"No inventory record found with InventoryId {inventory.InventoryId}.");
+                transaction.Commit();
+                return updatedQuantity;
             }
-
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
+
     }
 }

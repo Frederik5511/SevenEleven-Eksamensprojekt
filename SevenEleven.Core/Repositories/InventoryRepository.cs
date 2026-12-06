@@ -78,7 +78,8 @@ namespace SevenEleven.Core.Repositories
             p.Barcode,
             i.Quantity,
             i.MinimumStock,
-            i.LastUpdated
+            i.LastUpdated,
+            p.PurchasePrice
         FROM Inventory i
         INNER JOIN Product p
             ON i.ProductId = p.ProductId
@@ -105,7 +106,8 @@ namespace SevenEleven.Core.Repositories
                         ? "" : reader.GetString(2),
                     Quantity = reader.GetInt32(3),
                     MinimumStock = reader.GetInt32(4),
-                    LastUpdated = reader.GetDateTime(5)
+                    LastUpdated = reader.GetDateTime(5),
+                    PurchasePrice = reader.IsDBNull(6) ? 0m : reader.GetDecimal(6)
                 };
 
                 overview.Add(item);

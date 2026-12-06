@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows.Data;
 using SevenEleven.Core.Models;
 using SevenEleven.Core.Repositories;
 using Microsoft.Data.SqlClient;
 using System.Windows.Input;
 using SevenEleven.WPF.Commands;
+using System.Data.SqlTypes;
 
 namespace SevenEleven.WPF.ViewModels
 {
@@ -15,17 +17,32 @@ namespace SevenEleven.WPF.ViewModels
     {
         private readonly InventoryRepository _repository;
         private string _searchText = "";
+        private int _currentStoreId = 1;
 
         private InventoryOverview? _selectedInventory;
 
-        public ObservableCollection<InventoryOverview> InventoryItems
-        { get; } = new();
+        // UC 3: getInventoryByProduct()
+
+        private bool _isReceiptFormVisible;
+        private string _receivedQuantityText = "";
+        private string _receivedProductName = "";
+        private string _receiptMessage = "";
+        private bool _receiptMessageIsError;
+
+        public ObservableCollection<InventoryOverview> InventoryItems { get; } = new();
 
         public ICollectionView FilteredInventory { get; }
         public string EmptyMessage { get; private set; }
             = "Ingen produkter fundet";
 
         public ICommand RefreshCommand { get; }
+
+        // UC3 commands
+
+        public ICommand ShowReceiptFormCommand { get; }
+        public ICommand ConfirmReceiptCommand { get; }
+        public ICommand CancelReceiptCommand { get; }
+
         public string SearchText
         {
             get => _searchText;
@@ -42,6 +59,82 @@ namespace SevenEleven.WPF.ViewModels
             }
         }
 
+
+        // UC3 vis varemodtagelsesformular
+
+        public bool IsReceiptFormVisible
+        {
+            get => _isReceiptFormVisible;
+            set
+            {
+                if (_isReceiptFormVisible == value)
+                    return;
+                _isReceiptFormVisible = value;
+                OnPropertyChanged(nameof(IsReceiptFormVisible));
+            }
+        }
+
+        // UC3 indtastet modtaget mængde - visModatgetAntal(antal)
+
+        public string ReceivedQuantityText
+        {
+            get => _receivedQuantityText;
+            set
+            {
+                if (_receivedQuantityText == value)
+                    return;
+                
+                _receivedQuantityText = value ?? "";
+                OnPropertyChanged(nameof(ReceivedQuantityText));
+            }
+        }
+
+        // UC3 vis bekræftelse() - visFejlmeddelelse()
+
+        public string ReceiptMessage
+        {
+            get => _receiptMessage;
+            private set
+            {
+                if (_receiptMessage == value)
+                    return;
+
+                _receiptMessage = value;
+                OnPropertyChanged(nameof(ReceiptMessage));
+            }
+        }
+
+        public bool ReceiptMessageError
+        {
+            get => _receiptMessageIsError;
+            private set
+            {
+                _receiptMessageIsError = value;
+                OnPropertyChanged(nameof(ReceiptMessageError));
+            }
+        }
+
+        public InventoryOverview? SelectedInventory
+
+        {
+            get => _selectedInventory;
+
+            set
+            {
+                if (_selectedInventory == value)
+                    return;
+
+                _selectedInventory = value;
+                OnPropertyChanged(nameof(SelectedInventory));
+
+                // UC3: skift af produkt nulstiller formularen
+                IsReceiptFormVisible = false;
+                ReceivedQuantityText = "";
+                ReceiptMessage = "";
+
+            }
+        }
+
         public InventoryViewModel(InventoryRepository repository)
         {
             _repository = repository;
@@ -52,12 +145,18 @@ namespace SevenEleven.WPF.ViewModels
             FilteredInventory.Filter = FilterItem;
 
             RefreshCommand = new RelayCommand(
-                () => LoadInventory(1)
-            );
+                () => LoadInventory(_currentStoreId));
+
+            // UC3
+            ShowReceiptFormCommand = new RelayCommand(ShowReceiptForm);
+            ConfirmReceiptCommand = new RelayCommand(ConfirmReceipt);
+            CancelReceiptCommand = new RelayCommand(CancelReceipt);
+
         }
 
         public void LoadInventory(int storeId)
         {
+            _currentStoreId = storeId;
             SelectedInventory = null;
             InventoryItems.Clear();
 
@@ -86,6 +185,85 @@ namespace SevenEleven.WPF.ViewModels
             }
         }
 
+        // vælgRegistrerVaremodtagelse
+
+        private void ShowReceiptForm()
+        {
+            if (SelectedInventory == null)
+                return;
+
+            ReceivedQuantityText = "";
+            ReceiptMessage = "";
+            ReceiptMessageError = false;
+            IsReceiptFormVisible = true;
+        }
+
+        private void CancelReceipt()
+        {
+            IsReceiptFormVisible = false;
+            ReceivedQuantityText = "";
+            ReceiptMessage = "";
+        }
+
+        // validerModtagetAntal() - bekræftModtagetAntal()
+
+        private bool TryValidateReceivedQuantity(out int quantity)
+        {
+            return int.TryParse(ReceivedQuantityText, out quantity) && quantity > 0;
+        }
+
+        // bekræftModtagetAntal() - opdaterLagerbeholdning()
+
+        private void ConfirmReceipt()
+        {
+            if (SelectedInventory == null)
+                return;
+
+            // alt 
+            if (!TryValidateReceivedQuantity(out int quantity))
+            {
+                ReceiptMessage = "Indtast venligst et gyldigt antal.";
+                ReceiptMessageError = true;
+                return;
+            }
+
+            int productId = SelectedInventory.ProductId;
+            try
+            {
+                Inventory? inventory =
+                        _repository.GetInventoryByProduct(_currentStoreId, productId);
+                if (inventory == null)
+                {
+                    ReceiptMessage = "Kunne ikke finde produktet i lagerbeholdningen.";
+                    ReceiptMessageError = true;
+                    return;
+                }
+
+                // alt
+
+                inventory.AddQuantity(quantity);
+                _repository.SaveInventoryChange(inventory);
+
+                int newQuantity = inventory.Quantity;
+
+                // Genindlæs
+
+                LoadInventory(_currentStoreId);
+                SelectedInventory = InventoryItems.FirstOrDefault(i => i.ProductId == productId);
+
+                ReceiptMessageError = false;
+                ReceiptMessage = $"Modtaget {quantity} stk. " +
+                                 $"Nyt antal: {newQuantity} stk.";
+            }
+            catch (SqlException ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                ReceiptMessage = "Kunne ikke opdatere lagerbeholdningen. " +
+                                 "Kontrollér forbindelsen til SQL Server.";
+                ReceiptMessageError = true;
+            }
+        }
+
 
         private bool FilterItem(object obj)
         {
@@ -95,13 +273,8 @@ namespace SevenEleven.WPF.ViewModels
             if (string.IsNullOrWhiteSpace(SearchText))
                 return true;
 
-            return item.ProductName.Contains(
-                       SearchText,
-                       StringComparison.OrdinalIgnoreCase)
-                   ||
-                   item.Barcode.Contains(
-                       SearchText,
-                       StringComparison.OrdinalIgnoreCase);
+            return item.ProductName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+                    ||item.Barcode.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -112,19 +285,5 @@ namespace SevenEleven.WPF.ViewModels
                 this,
                 new PropertyChangedEventArgs(propertyName));
         }
-        public InventoryOverview? SelectedInventory
-        {
-            get => _selectedInventory;
-
-            set
-            {
-                if (_selectedInventory == value)
-                    return;
-
-                _selectedInventory = value;
-                OnPropertyChanged(nameof(SelectedInventory));
-            }
-        }
-
     }
 }

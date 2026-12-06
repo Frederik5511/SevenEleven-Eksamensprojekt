@@ -1,7 +1,11 @@
 ﻿<UserControl x:Class="SevenEleven.WPF.Views.InventoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
+	
+	<UserControl.Resources>
+		<BooleanToVisibilityConverter x:Key="BoolToVis"/>
+	</UserControl.Resources>
+	
     <Grid Margin="20">
 
         <Grid.RowDefinitions>
@@ -148,10 +152,61 @@
 
                 <TextBlock Text="{Binding SelectedInventory.LastUpdated,
                          StringFormat='Senest opdateret: {0:dd-MM-yyyy HH:mm}'}"/>
+				
+				// UC3
+				
+				<Button Content="Registrer varemodtagelse"
+						Width="200" Height="30"
+						HorizontalAlignment="Left"
+						Margin="0,15,0,0"
+						Command="{Binding ShowReceiptFormCommand}"/>
+
+			<!-- Varemodtagelsesformular -->
+			<StackPanel Margin="0,15,0,0"
+						Visibility="{Binding IsReceiptFormVisible,
+                         Converter={StaticResource BoolToVis}}">
+
+				<TextBlock Text="Registrer varemodtagelse"
+						   FontWeight="Bold" FontSize="16"
+						   Margin="0,0,0,8"/>
+
+				<TextBlock Text="Modtaget antal:"/>
+				<TextBox Width="120" Height="28"
+						 HorizontalAlignment="Left"
+						 Text="{Binding ReceivedQuantityText,
+                    UpdateSourceTrigger=PropertyChanged}"/>
+
+				<TextBlock Margin="0,5,0,0"
+						   Text="{Binding ReceivedQuantityText,
+                      StringFormat='Modtaget antal: {0}'}"/>
+
+				<StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+					<Button Content="Bekræft" Width="100" Height="30"
+							Command="{Binding ConfirmReceiptCommand}"/>
+					<Button Content="Annuller" Width="100" Height="30"
+							Margin="10,0,0,0"
+							Command="{Binding CancelReceiptCommand}"/>
+				</StackPanel>
+			</StackPanel>
+
+			<!-- Bekræftelse / fejlmeddelelse -->
+			<TextBlock Text="{Binding ReceiptMessage}"
+					   FontWeight="Bold"
+					   Margin="0,10,0,0"
+					   TextWrapping="Wrap">
+				<TextBlock.Style>
+					<Style TargetType="TextBlock">
+						<Setter Property="Foreground" Value="Green"/>
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding ReceiptMessageIsError}" Value="True">
+								<Setter Property="Foreground" Value="Red"/>
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</TextBlock.Style>
+			</TextBlock>
             </StackPanel>
 
         </Border>
-
-
     </Grid>
 </UserControl>

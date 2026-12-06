@@ -70,7 +70,7 @@ namespace SevenEleven.WPF.ViewModels
                 _productService.CreateProduct(
                     Name, Barcode, purchasePrice, sellingPrice,
                     shelfLife, IsSeasonal, ProductCategoryId);
-                SetSuccessMessage($"Produktet {Name} er oprettet. Du kan nu lukke vinduet eller indtaste en ny vare.");
+                SetSuccessMessage($"Produktet {Name} er oprettet.");
             }
             catch (ArgumentException ex)
             {

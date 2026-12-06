@@ -15,7 +15,7 @@ namespace SevenEleven.WPF.Views
     /// <summary>
     /// Interaction logic for CreateProductView.xaml
     /// </summary>
-    public partial class CreateProductView : Window
+    public partial class CreateProductView : UserControl
     {
         public CreateProductView()
         {

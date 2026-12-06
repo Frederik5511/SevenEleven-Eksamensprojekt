@@ -22,26 +22,26 @@ namespace SevenEleven.WPF
                 new InventoryRepository(connectionString);
 
             InventoryViewModel viewModel =
-                new InventoryViewModel(repository, () => OpenCreateProduct(connectionString));
+                new InventoryViewModel(repository);
 
             InventoryView.DataContext = viewModel;
             OrderView.DataContext = new OrderViewModel(repository, new OrderRepository(connectionString));
             ReceivingView.DataContext = new ReceivingViewModel(repository);
+ uc5-saesonvare
             SeasonView.DataContext = new SeasonViewModel(new SeasonRepository(connectionString));
 
             viewModel.LoadInventory(1);
         }
         private void OpenCreateProduct(string connectionString)
-        {
+        { master
             ProductRepository productRepository = new ProductRepository(connectionString);
             ProductService productService = new ProductService(productRepository);
             CreateProductViewModel formViewModel = new CreateProductViewModel(productService);
-            formViewModel.Categories.AddRange(productRepository.GetCategories());
 
-            CreateProductView window = new CreateProductView();
-            window.Owner = this;
-            window.DataContext = formViewModel;
-            window.ShowDialog();
+            formViewModel.Categories.AddRange(productRepository.GetCategories());
+            ProductForm.DataContext = formViewModel;
+
+            viewModel.LoadInventory(1);
         }
     }
 }

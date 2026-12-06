@@ -26,6 +26,7 @@ namespace SevenEleven.WPF.ViewModels
         private bool _isReceiptFormVisible;
         private string _receivedQuantityText = "";
         private string _receivedProductName = "";
+        private string _receiptMessage = "";
         private bool _receiptMessageIsError;
 
         public ObservableCollection<InventoryOverview> InventoryItems { get; } = new();
@@ -95,25 +96,24 @@ namespace SevenEleven.WPF.ViewModels
             get => _receiptMessage;
             private set
             {
-                (_receiptMessage = value);
+                if (_receiptMessage == value)
                     return;
+
+                _receiptMessage = value;
                 OnPropertyChanged(nameof(ReceiptMessage));
             }
         }
 
         public bool ReceiptMessageError
         {
-            get => _receiptMessageError;
+            get => _receiptMessageIsError;
             private set
             {
-                _receiptMessageError = value;
+                _receiptMessageIsError = value;
                 OnPropertyChanged(nameof(ReceiptMessageError));
             }
         }
 
-        public ObservableCollection<InventoryOverview> InventoryItems
-        { get; } = new();
-        
         public InventoryOverview? SelectedInventory
 
         {
@@ -145,7 +145,7 @@ namespace SevenEleven.WPF.ViewModels
             FilteredInventory.Filter = FilterItem;
 
             RefreshCommand = new RelayCommand(
-                () => LoadInventory(_currentStoreID));
+                () => LoadInventory(_currentStoreId));
 
             // UC3
             ShowReceiptFormCommand = new RelayCommand(ShowReceiptForm);
@@ -244,14 +244,14 @@ namespace SevenEleven.WPF.ViewModels
                 inventory.AddQuantity(quantity);
                 _repository.SaveInventoryChange(inventory);
 
-                int newQuamtity = inventory.Quantity;
+                int newQuantity = inventory.Quantity;
 
                 // Genindlæs
 
                 LoadInventory(_currentStoreId);
                 SelectedInventory = InventoryItems.FirstOrDefault(i => i.ProductId == productId);
 
-                ReceiptMessageIsError = false;
+                ReceiptMessageError = false;
                 ReceiptMessage = $"Modtaget {quantity} stk. " +
                                  $"Nyt antal: {newQuantity} stk.";
             }

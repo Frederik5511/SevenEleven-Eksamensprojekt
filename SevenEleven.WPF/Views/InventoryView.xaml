@@ -152,10 +152,10 @@
 
                 <TextBlock Text="{Binding SelectedInventory.LastUpdated,
                          StringFormat='Senest opdateret: {0:dd-MM-yyyy HH:mm}'}"/>
-				
-				// UC3
-				
-				<Button Content="Registrer varemodtagelse"
+
+                <!-- UC3 -->
+
+                <Button Content="Registrer varemodtagelse"
 						Width="200" Height="30"
 						HorizontalAlignment="Left"
 						Margin="0,15,0,0"
@@ -198,7 +198,7 @@
 					<Style TargetType="TextBlock">
 						<Setter Property="Foreground" Value="Green"/>
 						<Style.Triggers>
-							<DataTrigger Binding="{Binding ReceiptMessageIsError}" Value="True">
+                                <DataTrigger Binding="{Binding ReceiptMessageError}" Value="True">
 								<Setter Property="Foreground" Value="Red"/>
 							</DataTrigger>
 						</Style.Triggers>

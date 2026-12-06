@@ -11,20 +11,8 @@ namespace SevenEleven.Core.Models
         public DateTime LastUpdated { get; set; }
 
         public bool IsBelowMinimum()
-
         {
             return Quantity < MinimumStock;
-        }
-
-        // UC 3: opdaterLagerbeholdning()
-
-        public void AddQuantity(int quantity)
-        {
-            if (quantity <= 0)
-                throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
-             
-            Quantity += quantity;
-            LastUpdated = DateTime.Now;
         }
     }
 }

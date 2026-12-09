@@ -69,6 +69,10 @@
                 <Button Content="Gem"
                         Command="{Binding SaveCommand}"
                         Padding="12,4"/>
+                <Button Content="Annuller"
+                        Command="{Binding CancelCommand}"
+                        Margin="8,0,0,0"
+                        Padding="12,4"/>
             </StackPanel>
         </StackPanel>
     </Grid>

@@ -22,6 +22,7 @@ namespace SevenEleven.WPF.ViewModels
         public ObservableCollection<Product> Products { get; } = new();
         public int? ProductCategoryId { get; set; }
         public ICommand SaveCommand { get; }
+        public ICommand CancelCommand { get; }
         public event PropertyChangedEventHandler? PropertyChanged;
         public string ErrorMessage { get; private set; } = "";
         public string SuccessMessage { get; private set; } = "";
@@ -33,6 +34,7 @@ namespace SevenEleven.WPF.ViewModels
         {
             _productService = productService;
             SaveCommand = new RelayCommand(Save);
+            CancelCommand = new RelayCommand(ClearForm);
             LoadProducts();
         }
         private void SetErrorMessage(string errorMessage)
@@ -91,6 +93,21 @@ namespace SevenEleven.WPF.ViewModels
             {
                 Products.Add(product);
             }
+        }
+        private void ClearForm()
+        {
+            Name = "";
+            Barcode = "";
+            PurchasePriceText = "";
+            SellingPriceText = "";
+            ShelfLifeText = "";
+            IsSeasonal = false;
+            ProductCategoryId = null;
+
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
+
+            SetErrorMessage("");
+            SetSuccessMessage("");
         }
     }
 }

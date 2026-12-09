@@ -31,7 +31,7 @@ namespace SevenEleven.WPF
 
             ProductRepository productRepository = new ProductRepository(connectionString);
             ProductService productService = new ProductService(productRepository);
-            CreateProductViewModel formViewModel = new CreateProductViewModel(productService);
+            ProductOverviewViewModel formViewModel = new ProductOverviewViewModel(productService);
 
             formViewModel.Categories.AddRange(productRepository.GetCategories());
             ProductForm.DataContext = formViewModel;

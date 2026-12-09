@@ -12,12 +12,9 @@ using System.Windows.Shapes;
 
 namespace SevenEleven.WPF.Views
 {
-    /// <summary>
-    /// Interaction logic for CreateProductView.xaml
-    /// </summary>
-    public partial class CreateProductView : UserControl
+    public partial class ProductOverviewView : UserControl
     {
-        public CreateProductView()
+        public ProductOverviewView()
         {
             InitializeComponent();
         }

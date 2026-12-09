@@ -23,5 +23,12 @@ namespace SevenEleven.Core.Models
             IsSeasonal = isSeasonal;
             ProductCategoryId = productCategoryId;
         }
+
+        public Product(int productId, string name, string barcode, decimal purchasePrice, decimal sellingPrice, int shelfLife, bool isSeasonal, int? productCategoryId = null) 
+           : this(name, barcode, purchasePrice, sellingPrice, shelfLife, isSeasonal, productCategoryId)
+
+        {
+            ProductId = productId;
+        }
     }
 }

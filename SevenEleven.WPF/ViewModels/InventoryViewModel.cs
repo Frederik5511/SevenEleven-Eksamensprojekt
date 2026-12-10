@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -9,7 +10,6 @@ using SevenEleven.Core.Repositories;
 using Microsoft.Data.SqlClient;
 using System.Windows.Input;
 using SevenEleven.WPF.Commands;
-using System.Data.SqlTypes;
 
 namespace SevenEleven.WPF.ViewModels
 {
@@ -21,24 +21,24 @@ namespace SevenEleven.WPF.ViewModels
 
         private InventoryOverview? _selectedInventory;
 
-        // UC 3: getInventoryByProduct()
-
+        // UC3
         private bool _isReceiptFormVisible;
         private string _receivedQuantityText = "";
         private string _receivedProductName = "";
         private string _receiptMessage = "";
         private bool _receiptMessageIsError;
 
-        public ObservableCollection<InventoryOverview> InventoryItems { get; } = new();
+        public ObservableCollection<InventoryOverview> InventoryItems
+        { get; } = new();
 
         public ICollectionView FilteredInventory { get; }
+
         public string EmptyMessage { get; private set; }
             = "Ingen produkter fundet";
 
         public ICommand RefreshCommand { get; }
 
         // UC3 commands
-
         public ICommand ShowReceiptFormCommand { get; }
         public ICommand ConfirmReceiptCommand { get; }
         public ICommand CancelReceiptCommand { get; }
@@ -59,9 +59,7 @@ namespace SevenEleven.WPF.ViewModels
             }
         }
 
-
         // UC3 vis varemodtagelsesformular
-
         public bool IsReceiptFormVisible
         {
             get => _isReceiptFormVisible;
@@ -69,13 +67,13 @@ namespace SevenEleven.WPF.ViewModels
             {
                 if (_isReceiptFormVisible == value)
                     return;
+
                 _isReceiptFormVisible = value;
                 OnPropertyChanged(nameof(IsReceiptFormVisible));
             }
         }
 
-        // UC3 indtastet modtaget mængde - visModatgetAntal(antal)
-
+        // UC3 indtastet modtaget mængde
         public string ReceivedQuantityText
         {
             get => _receivedQuantityText;
@@ -83,14 +81,13 @@ namespace SevenEleven.WPF.ViewModels
             {
                 if (_receivedQuantityText == value)
                     return;
-                
+
                 _receivedQuantityText = value ?? "";
                 OnPropertyChanged(nameof(ReceivedQuantityText));
             }
         }
 
-        // UC3 vis bekræftelse() - visFejlmeddelelse()
-
+        // UC3 bekræftelse og fejlmeddelelse
         public string ReceiptMessage
         {
             get => _receiptMessage;
@@ -115,7 +112,6 @@ namespace SevenEleven.WPF.ViewModels
         }
 
         public InventoryOverview? SelectedInventory
-
         {
             get => _selectedInventory;
 
@@ -127,11 +123,10 @@ namespace SevenEleven.WPF.ViewModels
                 _selectedInventory = value;
                 OnPropertyChanged(nameof(SelectedInventory));
 
-                // UC3: skift af produkt nulstiller formularen
+                // UC3: Skift af produkt nulstiller formularen
                 IsReceiptFormVisible = false;
                 ReceivedQuantityText = "";
                 ReceiptMessage = "";
-
             }
         }
 
@@ -148,10 +143,14 @@ namespace SevenEleven.WPF.ViewModels
                 () => LoadInventory(_currentStoreId));
 
             // UC3
-            ShowReceiptFormCommand = new RelayCommand(ShowReceiptForm);
-            ConfirmReceiptCommand = new RelayCommand(ConfirmReceipt);
-            CancelReceiptCommand = new RelayCommand(CancelReceipt);
+            ShowReceiptFormCommand =
+                new RelayCommand(ShowReceiptForm);
 
+            ConfirmReceiptCommand =
+                new RelayCommand(ConfirmReceipt);
+
+            CancelReceiptCommand =
+                new RelayCommand(CancelReceipt);
         }
 
         public void LoadInventory(int storeId)
@@ -185,8 +184,7 @@ namespace SevenEleven.WPF.ViewModels
             }
         }
 
-        // vælgRegistrerVaremodtagelse
-
+        // UC3: Vis varemodtagelsesformular
         private void ShowReceiptForm()
         {
             if (SelectedInventory == null)
@@ -205,21 +203,19 @@ namespace SevenEleven.WPF.ViewModels
             ReceiptMessage = "";
         }
 
-        // validerModtagetAntal() - bekræftModtagetAntal()
-
+        // UC3: Valider modtaget antal
         private bool TryValidateReceivedQuantity(out int quantity)
         {
-            return int.TryParse(ReceivedQuantityText, out quantity) && quantity > 0;
+            return int.TryParse(ReceivedQuantityText, out quantity)
+                   && quantity > 0;
         }
 
-        // bekræftModtagetAntal() - opdaterLagerbeholdning()
-
+        // UC3: Bekræft varemodtagelse
         private void ConfirmReceipt()
         {
             if (SelectedInventory == null)
                 return;
 
-            // alt 
             if (!TryValidateReceivedQuantity(out int quantity))
             {
                 ReceiptMessage = "Indtast venligst et gyldigt antal.";
@@ -228,42 +224,50 @@ namespace SevenEleven.WPF.ViewModels
             }
 
             int productId = SelectedInventory.ProductId;
+
             try
             {
                 Inventory? inventory =
-                        _repository.GetInventoryByProduct(_currentStoreId, productId);
+                    _repository.GetInventoryByProduct(
+                        _currentStoreId, productId);
+
                 if (inventory == null)
                 {
-                    ReceiptMessage = "Kunne ikke finde produktet i lagerbeholdningen.";
+                    ReceiptMessage =
+                        "Kunne ikke finde produktet i lagerbeholdningen.";
+
                     ReceiptMessageError = true;
                     return;
                 }
-
-                // alt
 
                 inventory.AddQuantity(quantity);
                 _repository.SaveInventoryChange(inventory);
 
                 int newQuantity = inventory.Quantity;
 
-                // Genindlæs
-
+                // Genindlæs lageroversigten
                 LoadInventory(_currentStoreId);
-                SelectedInventory = InventoryItems.FirstOrDefault(i => i.ProductId == productId);
+
+                SelectedInventory = InventoryItems.FirstOrDefault(
+                    i => i.ProductId == productId);
 
                 ReceiptMessageError = false;
-                ReceiptMessage = $"Modtaget {quantity} stk. " +
-                                 $"Nyt antal: {newQuantity} stk.";
+
+                ReceiptMessage =
+                    $"Modtaget {quantity} stk. " +
+                    $"Nyt antal: {newQuantity} stk.";
             }
             catch (SqlException ex)
             {
                 System.Diagnostics.Debug.WriteLine(ex);
-                ReceiptMessage = "Kunne ikke opdatere lagerbeholdningen. " +
-                                 "Kontrollér forbindelsen til SQL Server.";
+
+                ReceiptMessage =
+                    "Kunne ikke opdatere lagerbeholdningen. " +
+                    "Kontrollér forbindelsen til SQL Server.";
+
                 ReceiptMessageError = true;
             }
         }
-
 
         private bool FilterItem(object obj)
         {
@@ -273,8 +277,12 @@ namespace SevenEleven.WPF.ViewModels
             if (string.IsNullOrWhiteSpace(SearchText))
                 return true;
 
-            return item.ProductName.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-                    ||item.Barcode.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
+            return item.ProductName.Contains(
+                       SearchText,
+                       StringComparison.OrdinalIgnoreCase)
+                   || item.Barcode.Contains(
+                       SearchText,
+                       StringComparison.OrdinalIgnoreCase);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

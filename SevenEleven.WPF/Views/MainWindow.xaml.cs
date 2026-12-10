@@ -25,6 +25,11 @@ namespace SevenEleven.WPF
                 new InventoryViewModel(repository);
 
             InventoryView.DataContext = viewModel;
+
+            SaleRepository saleRepository = new SaleRepository(connectionString);
+            SaleViewModel saleViewModel = new SaleViewModel(saleRepository, repository);
+
+            SaleView.DataContext = saleViewModel;
             OrderView.DataContext = new OrderViewModel(repository, new OrderRepository(connectionString));
             ReceivingView.DataContext = new ReceivingViewModel(repository);
             SeasonView.DataContext = new SeasonViewModel(new SeasonRepository(connectionString));

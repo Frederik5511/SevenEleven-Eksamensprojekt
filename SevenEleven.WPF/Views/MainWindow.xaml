@@ -10,10 +10,14 @@
     <Grid>
         <TabControl>
             <TabItem Header="Lager"><views:InventoryView x:Name="InventoryView"/></TabItem>
+            <TabItem Header="Salg">
+                <views:SaleView x:Name="SaleView"/>
+            </TabItem>
             <TabItem Header="Opret produkt"><views:CreateProductView x:Name="ProductForm"/></TabItem>
             <TabItem Header="Bestilling"><views:OrderView x:Name="OrderView"/></TabItem>
             <TabItem Header="Varemodtagelse"><views:ReceivingView x:Name="ReceivingView"/></TabItem>
             <TabItem Header="Sæsonvarer"><views:SeasonView x:Name="SeasonView"/></TabItem>
+
         </TabControl>
     </Grid>
 

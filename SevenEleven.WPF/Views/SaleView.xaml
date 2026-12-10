@@ -1,0 +1,90 @@
+﻿<UserControl x:Class="SevenEleven.WPF.Views.SaleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="22">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Registrer salg"
+                       FontSize="25"
+                       FontWeight="Bold"/>
+
+            <TextBlock
+                Text="Vælg et produkt og angiv antal. Lagerbeholdningen opdateres automatisk."
+                Foreground="Gray"
+                Margin="0,5,0,0"/>
+        </StackPanel>
+
+      
+        <TextBlock Grid.Row="1"
+                   Text="Vælg produkt"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,10"/>
+
+        <DataGrid Grid.Row="2"
+                  ItemsSource="{Binding Products}"
+                  SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="Produkt"
+                                    Binding="{Binding ProductName}"
+                                    Width="2*"/>
+
+                <DataGridTextColumn Header="Stregkode"
+                                    Binding="{Binding Barcode}"
+                                    Width="*"/>
+
+                <DataGridTextColumn Header="På lager"
+                                    Binding="{Binding Quantity}"
+                                    Width="*"/>
+
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3"
+                    Orientation="Horizontal"
+                    Margin="0,20,0,10">
+
+            <TextBlock Text="Antal:"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+
+            <TextBox Width="80"
+                     Height="32"
+                     VerticalContentAlignment="Center"
+                     Text="{Binding QuantityText,
+                            UpdateSourceTrigger=PropertyChanged}"/>
+
+            <Button Content="Registrer salg"
+                    Command="{Binding RegisterSaleCommand}"
+                    Margin="15,0,0,0"
+                    Padding="20,6"
+                    Background="#D71920"
+                    Foreground="White"/>
+
+        </StackPanel>
+
+        <TextBlock Grid.Row="4"
+                   Text="{Binding Message}"
+                   Foreground="#455468"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap"
+                   Margin="0,5,0,0"/>
+
+    </Grid>
+</UserControl>

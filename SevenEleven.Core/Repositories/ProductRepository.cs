@@ -54,6 +54,36 @@ namespace SevenEleven.Core.Repositories
             connection.Open();
             command.ExecuteNonQuery();
         }
+        public List<Product> GetAllProducts()
+        {
+            List<Product> products = new List<Product>();
+
+            string sql =
+                "SELECT ProductId, Name, Barcode, PurchasePrice, SellingPrice, ShelfLife, IsSeasonal, ProductCategoryId " +
+                "FROM dbo.Product " +
+                "ORDER BY Name;";
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            using SqlCommand command = new SqlCommand(sql, connection);
+
+            connection.Open();
+            using SqlDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                Product product = new Product(
+                    reader.GetInt32(0),
+                    reader.GetString(1),
+                    reader.GetString(2),
+                    reader.GetDecimal(3),
+                    reader.GetDecimal(4),
+                    reader.GetInt32(5),
+                    reader.GetBoolean(6),
+                    reader.IsDBNull(7) ? null : reader.GetInt32(7)
+                    );
+                products.Add(product);
+            }
+            return products;
+        }
 
         public List<ProductCategory> GetCategories()
         {

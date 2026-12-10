@@ -50,5 +50,9 @@ namespace SevenEleven.Core.Services
             _repository.Add(product);
             return product;
         }
+        public List<Product> GetAllProducts()
+        {
+            return _repository.GetAllProducts();
+        }
     }
 }

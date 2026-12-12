@@ -94,9 +94,16 @@ public class ReceivingViewModel : INotifyPropertyChanged
             SelectedProduct = Products.FirstOrDefault(p => p.ProductId == productId);
             Message = $"Modtagelse registreret: {quantity} x {productName}. Nyt lagerantal: {newStock}.";
         }
+
+        // UC3: Catch InvalidOperationException for product not found or invalid quantity
+        catch (InvalidOperationException ex)
+        {
+            Message = ex.Message;
+        }
         catch (Exception ex)
         {
-            Message = $"Varemodtagelsen kunne ikke registreres: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex);
+            Message = "Varemodtagelsen kunne ikke registreres. Kontrollér forbindelsen til databasen.";
         }
         finally
         {

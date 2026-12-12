@@ -33,26 +33,49 @@ namespace SevenEleven.Core.Repositories
             return count > 0;
         }
 
+        //UC3: Add method to insert a new product and create inventory records for all stores
         public void Add(Product product)
         {
-            string sql =
-                "INSERT INTO dbo.Product " +
-                "(Name, Barcode, PurchasePrice, SellingPrice, ShelfLife, IsSeasonal, ProductCategoryId) " +
-                "VALUES (@Name, @Barcode, @PurchasePrice, @SellingPrice, @ShelfLife, @IsSeasonal, @ProductCategoryId);";
+            const string productSql = @"INSERT INTO dbo.Product (Name, Barcode, PurchasePrice, SellingPrice, ShelfLife, IsSeasonal, ProductCategoryId) OUTPUT INSERTED.Product VALUES (@Name, @Barcode, @PurchasePrice, @SellingPrice, @ShelfLife, @IsSeasonal, @ProductCategoryId);";
+
+            // Opret en lagerregistrering med beholdning 0 for alle butikker
+            const string inventorySql = @"INSERT INTO dbo.Inventory (ProductId, StoreId, Quantity, MinimumStock) SELECT @ProductId, StoreId, 0, 0 FROM dbo.Store;";
 
             using SqlConnection connection = new SqlConnection(_connectionString);
-            using SqlCommand command = new SqlCommand(sql, connection);
-
-            command.Parameters.Add("@Name", SqlDbType.NVarChar, 100).Value = product.Name;
-            command.Parameters.Add("@Barcode", SqlDbType.NVarChar, 50).Value = product.Barcode;
-            command.Parameters.Add("@PurchasePrice", SqlDbType.Decimal).Value = product.PurchasePrice;
-            command.Parameters.Add("@SellingPrice", SqlDbType.Decimal).Value = product.SellingPrice;
-            command.Parameters.Add("@ShelfLife", SqlDbType.Int).Value = product.ShelfLife;
-            command.Parameters.Add("@IsSeasonal", SqlDbType.Bit).Value = product.IsSeasonal;
-            command.Parameters.Add("@ProductCategoryId", SqlDbType.Int).Value = (object?)product.ProductCategoryId ?? DBNull.Value;
-
             connection.Open();
-            command.ExecuteNonQuery();
+
+            using SqlTransaction transaction = connection.BeginTransaction();
+
+            try
+            {
+                int productId;
+
+                using (SqlCommand command = new SqlCommand(productSql, connection, transaction))
+                {
+                    command.Parameters.Add("@Name", SqlDbType.NVarChar, 100).Value = product.Name;
+                    command.Parameters.Add("@Barcode", SqlDbType.NVarChar, 50).Value = product.Barcode;
+                    command.Parameters.Add("@PurchasePrice", SqlDbType.Decimal).Value = product.PurchasePrice;
+                    command.Parameters.Add("@SellingPrice", SqlDbType.Decimal).Value = product.SellingPrice;
+                    command.Parameters.Add("@ShelfLife", SqlDbType.Int).Value = product.ShelfLife;
+                    command.Parameters.Add("@IsSeasonal", SqlDbType.Bit).Value = product.IsSeasonal;
+                    command.Parameters.Add("@ProductCategoryId", SqlDbType.Int).Value = (object?)product.ProductCategoryId ?? DBNull.Value;
+
+                    productId = (int)command.ExecuteScalar()!;
+                }
+
+                using (SqlCommand inventoryCommand = new SqlCommand(inventorySql, connection, transaction))
+                {
+                    inventoryCommand.Parameters.Add("@ProductId", SqlDbType.Int).Value = productId;
+                    inventoryCommand.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
         public List<Product> GetAllProducts()
         {

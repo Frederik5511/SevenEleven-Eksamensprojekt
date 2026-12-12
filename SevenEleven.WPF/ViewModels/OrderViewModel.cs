@@ -41,6 +41,7 @@ public class OrderViewModel : INotifyPropertyChanged
     public OrderDraftLine? SelectedLine { get => _selectedLine; set { _selectedLine = value; Changed(nameof(SelectedLine)); } }
     public string QuantityText { get => _quantityText; set { _quantityText = value; Changed(nameof(QuantityText)); } }
     public DateTime? DeliveryDate { get => _deliveryDate; set { _deliveryDate = value; Changed(nameof(DeliveryDate)); } }
+    public DateTime MinDeliveryDate => DateTime.Today.AddDays(1);
     public string Message { get => _message; private set { _message = value; Changed(nameof(Message)); } }
     public int SuggestedQuantity => SelectedProduct is null ? 0 : Math.Max(0, SelectedProduct.MinimumStock - SelectedProduct.Quantity);
     public bool IsBusy { get => _isBusy; private set { _isBusy = value; Changed(nameof(IsBusy)); } }
@@ -103,6 +104,8 @@ public class OrderViewModel : INotifyPropertyChanged
     {
         if (SelectedSupplier is null) { Message = "Vælg en leverandør."; return; }
         if (Lines.Count == 0) { Message = "Tilføj mindst ét produkt, før bestillingen kan gemmes."; return; }
+        if (DeliveryDate is null) { Message = "Vælg en leveringsdato."; return; }
+        if (DeliveryDate.Value.Date < MinDeliveryDate) { Message = "Leveringsdatoen skal tidligst være i morgen."; return; }
         IsBusy = true;
         try
         {

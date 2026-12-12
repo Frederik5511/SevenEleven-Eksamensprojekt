@@ -13,7 +13,7 @@ namespace SevenEleven.WPF
             InitializeComponent();
 
             string connectionString =
-                "Server=localhost;" +
+                "Server=(localdb)\\MSSQLLocalDB;" +
                 "Database=SevenElevenDB;" +
                 "Trusted_Connection=True;" +
                 "TrustServerCertificate=True;";

@@ -52,28 +52,48 @@
                   SelectedItem="{Binding SelectedInventory, Mode=TwoWay}"
                   SelectionMode="Single"
                   AutoGenerateColumns="False"
-                  IsReadOnly="True">
+                  IsReadOnly="False"
+                  CanUserAddRows="False"
+                  BeginningEdit="InventoryGrid_BeginningEdit"
+                  CellEditEnding="InventoryGrid_CellEditEnding">
 
             <DataGrid.Columns>
 
                 <DataGridTextColumn Header="Produkt"
                                     Binding="{Binding ProductName}"
+                                    IsReadOnly="True"
                                     Width="*"/>
 
                 <DataGridTextColumn Header="Stregkode"
                                     Binding="{Binding Barcode}"
+                                    IsReadOnly="True"
                                     Width="*"/>
 
-                <DataGridTextColumn Header="Antal"
-                                    Binding="{Binding Quantity}"
-                                    Width="100"/>
+                <DataGridTextColumn x:Name="QuantityColumn"
+                                    Header="Antal"
+                                    Binding="{Binding Quantity, UpdateSourceTrigger=LostFocus}"
+                                    Width="100">
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="ToolTip" Value="Dobbeltklik for at rette lagerantallet"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
 
-                <DataGridTextColumn Header="Minimum"
-                                    Binding="{Binding MinimumStock}"
-                                    Width="100"/>
+                <DataGridTextColumn x:Name="MinimumStockColumn"
+                                    Header="Minimum"
+                                    Binding="{Binding MinimumStock, UpdateSourceTrigger=LostFocus}"
+                                    Width="100">
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="ToolTip" Value="Dobbeltklik for at rette minimumsantallet"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
 
                 <DataGridCheckBoxColumn Header="Under minimum"
                                         Binding="{Binding IsBelowMinimum, Mode=OneWay}"
+                                        IsReadOnly="True"
                                         Width="120"/>
 
             </DataGrid.Columns>

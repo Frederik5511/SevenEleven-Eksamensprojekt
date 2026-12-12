@@ -24,7 +24,6 @@ namespace SevenEleven.WPF.ViewModels
         // UC3
         private bool _isReceiptFormVisible;
         private string _receivedQuantityText = "";
-        private string _receivedProductName = "";
         private string _receiptMessage = "";
         private bool _receiptMessageIsError;
 
@@ -267,6 +266,25 @@ namespace SevenEleven.WPF.ViewModels
 
                 ReceiptMessageError = true;
             }
+        }
+        public void UpdateInventoryQuantity(InventoryOverview item, int newQuantity)
+        {
+            if (newQuantity < 0)
+                throw new ArgumentOutOfRangeException(nameof(newQuantity), "Antallet må ikke være negativt.");
+
+            DateTime updatedAt = _repository.UpdateInventoryQuantity(1, item.ProductId, newQuantity);
+            item.Quantity = newQuantity;
+            item.LastUpdated = updatedAt;
+        }
+
+        public void UpdateInventoryMinimumStock(InventoryOverview item, int newMinimumStock)
+        {
+            if (newMinimumStock < 0)
+                throw new ArgumentOutOfRangeException(nameof(newMinimumStock), "Minimumsantallet må ikke være negativt.");
+
+            DateTime updatedAt = _repository.UpdateInventoryMinimumStock(1, item.ProductId, newMinimumStock);
+            item.MinimumStock = newMinimumStock;
+            item.LastUpdated = updatedAt;
         }
 
         private bool FilterItem(object obj)

@@ -217,8 +217,7 @@ namespace SevenEleven.Core.Repositories
         }
 
         // UC3: Hent lagerpost for et produkt
-        public Inventory? GetInventoryByProduct(
-            int storeId, int productId)
+        public Inventory? GetInventoryByProduct(int storeId, int productId)
         {
             const string sql = @"
                 SELECT InventoryId,

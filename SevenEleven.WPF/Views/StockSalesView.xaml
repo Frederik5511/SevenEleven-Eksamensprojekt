@@ -1,0 +1,104 @@
+<UserControl x:Class="SevenEleven.WPF.Views.StockSalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BorderBrush" Value="#D0D5DD"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="RightCell" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Bottom">
+                <Border Width="14" Height="14" Background="#FBE3E1" BorderBrush="#E0A09A" BorderThickness="1" Margin="0,0,6,0"/>
+                <TextBlock Text="Under minimumsbeholdning" Foreground="#455468"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Lager og salg" FontSize="25" FontWeight="Bold"/>
+                <TextBlock Text="Lagerbeholdning nu og salg i den valgte periode." Margin="0,4,0,0" Foreground="#667085"/>
+            </StackPanel>
+        </DockPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12" VerticalAlignment="Center">
+            <TextBlock Text="Fra" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <DatePicker SelectedDate="{Binding FromDate}" Width="130" Margin="0,0,14,0"/>
+            <TextBlock Text="Til og med" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <DatePicker SelectedDate="{Binding ToDate}" Width="130" Margin="0,0,10,0"/>
+            <Button Content="Vis" Command="{Binding ShowCommand}" Padding="16,5" Background="#D71920" Foreground="White" Margin="0,0,24,0"/>
+            <TextBlock Text="Søg" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200" VerticalContentAlignment="Center" Margin="0,0,16,0"/>
+            <CheckBox Content="Kun under minimum" IsChecked="{Binding ShowOnlyBelowMinimum}" VerticalAlignment="Center"/>
+        </WrapPanel>
+
+        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,-12,12">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Solgt i perioden" Foreground="#667085"/>
+                    <TextBlock Text="{Binding TotalSold, StringFormat={}{0} stk.}" FontSize="20" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Omsætning" Foreground="#667085"/>
+                    <TextBlock Text="{Binding TotalRevenue, StringFormat={}{0:N2} kr.}" FontSize="20" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Under minimum" Foreground="#667085"/>
+                    <TextBlock Text="{Binding BelowMinimumCount, StringFormat={}{0} varer}" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding BelowMinimumNames}" Foreground="#667085" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Mest solgt" Foreground="#667085"/>
+                    <TextBlock Text="{Binding TopSeller}" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding TopSellerDetails}" Foreground="#667085"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <DataGrid Grid.Row="3"
+                  ItemsSource="{Binding Items}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  HeadersVisibility="Column">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBelowMinimum}" Value="True">
+                            <Setter Property="Background" Value="#FBE3E1"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Produkt" Binding="{Binding ProductName}" Width="2*"/>
+                <DataGridTextColumn Header="Stregkode" Binding="{Binding Barcode}" Width="1.4*"/>
+                <DataGridTextColumn Header="På lager" Binding="{Binding Quantity}" Width="*" ElementStyle="{StaticResource RightCell}"/>
+                <DataGridTextColumn Header="Minimum" Binding="{Binding MinimumStock}" Width="*" ElementStyle="{StaticResource RightCell}"/>
+                <DataGridTextColumn Header="Solgt" Binding="{Binding SoldQuantity}" Width="*" ElementStyle="{StaticResource RightCell}"/>
+                <DataGridTextColumn Header="Omsætning (kr.)" Binding="{Binding Revenue, StringFormat=N2}" Width="1.2*" ElementStyle="{StaticResource RightCell}"/>
+                <DataGridTextColumn Header="Dage tilbage" Binding="{Binding DaysLeft}" Width="*" ElementStyle="{StaticResource RightCell}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="4" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" Foreground="#455468"/>
+    </Grid>
+</UserControl>

@@ -33,6 +33,7 @@ namespace SevenEleven.WPF
             OrderView.DataContext = new OrderViewModel(repository, new OrderRepository(connectionString));
             ReceivingView.DataContext = new ReceivingViewModel(repository);
             SeasonView.DataContext = new SeasonViewModel(new SeasonRepository(connectionString));
+            StockSalesView.DataContext = new StockSalesViewModel(new ReportRepository(connectionString));
 
             ProductRepository productRepository = new ProductRepository(connectionString);
             ProductService productService = new ProductService(productRepository);

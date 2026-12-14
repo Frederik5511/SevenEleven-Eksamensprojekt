@@ -85,7 +85,7 @@
             <TextBlock Text="Leverandør" VerticalAlignment="Center" Margin="0,0,8,0"/>
             <ComboBox Grid.Column="1" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name" Height="30"/>
             <TextBlock Grid.Column="2" Text="Forventet levering" VerticalAlignment="Center" Margin="14,0,8,0"/>
-            <DatePicker Grid.Column="3" SelectedDate="{Binding DeliveryDate}"/>
+            <DatePicker Grid.Column="3" SelectedDate="{Binding DeliveryDate}" DisplayDateStart="{Binding MinDeliveryDate, Mode=OneWay}"/>
             <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8,12,0" Foreground="#455468"/>
             <StackPanel Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0">
                 <TextBlock Text="{Binding Total, StringFormat=Total: {0:N2} kr.}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>

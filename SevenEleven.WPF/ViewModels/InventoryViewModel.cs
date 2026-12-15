@@ -106,6 +106,91 @@ namespace SevenEleven.WPF.ViewModels
             }
         }
 
+        // UC3: Vis varemodtagelsesformular
+        private void ShowReceiptForm()
+        {
+            if (SelectedInventory == null)
+                return;
+
+            ReceivedQuantityText = "";
+            ReceiptMessage = "";
+            ReceiptMessageError = false;
+            IsReceiptFormVisible = true;
+        }
+
+        private void CancelReceipt()
+        {
+            IsReceiptFormVisible = false;
+            ReceivedQuantityText = "";
+            ReceiptMessage = "";
+        }
+
+        // UC3: Valider modtaget antal
+        private bool TryValidateReceivedQuantity(out int quantity)
+        {
+            return int.TryParse(ReceivedQuantityText, out quantity)
+                   && quantity > 0;
+        }
+
+        // UC3: Bekræft varemodtagelse
+        private void ConfirmReceipt()
+        {
+            if (SelectedInventory == null)
+                return;
+
+            if (!TryValidateReceivedQuantity(out int quantity))
+            {
+                ReceiptMessage = "Indtast venligst et gyldigt antal.";
+                ReceiptMessageError = true;
+                return;
+            }
+
+            int productId = SelectedInventory.ProductId;
+
+            try
+            {
+                Inventory? inventory =
+                    _repository.GetInventoryByProduct(
+                        _currentStoreId, productId);
+
+                if (inventory == null)
+                {
+                    ReceiptMessage =
+                        "Kunne ikke finde produktet i lagerbeholdningen.";
+
+                    ReceiptMessageError = true;
+                    return;
+                }
+
+                inventory.AddQuantity(quantity);
+                _repository.SaveInventoryChange(inventory);
+
+                int newQuantity = inventory.Quantity;
+
+                // Genindlæs lageroversigten
+                LoadInventory(_currentStoreId);
+
+                SelectedInventory = InventoryItems.FirstOrDefault(
+                    i => i.ProductId == productId);
+
+                ReceiptMessageError = false;
+
+                ReceiptMessage =
+                    $"Modtaget {quantity} stk. " +
+                    $"Nyt antal: {newQuantity} stk.";
+            }
+            catch (SqlException ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+
+                ReceiptMessage =
+                    "Kunne ikke opdatere lagerbeholdningen. " +
+                    "Kontrollér forbindelsen til SQL Server.";
+
+                ReceiptMessageError = true;
+            }
+        }
+
         private bool FilterItem(object obj)
         {
             if (obj is not InventoryOverview item)

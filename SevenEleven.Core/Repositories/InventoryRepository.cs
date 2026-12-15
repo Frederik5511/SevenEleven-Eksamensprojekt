@@ -114,6 +114,60 @@ namespace SevenEleven.Core.Repositories
             return overview;
         }
 
+        public DateTime UpdateInventoryQuantity(int storeId, int productId, int quantity)
+        {
+            if (quantity < 0)
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Antallet må ikke være negativt.");
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sql = @"
+UPDATE Inventory
+SET Quantity = @Quantity,
+    LastUpdated = SYSDATETIME()
+OUTPUT INSERTED.LastUpdated
+WHERE StoreId = @StoreId AND ProductId = @ProductId;";
+
+            using SqlCommand command = new SqlCommand(sql, connection);
+            command.Parameters.Add("@Quantity", System.Data.SqlDbType.Int).Value = quantity;
+            command.Parameters.Add("@StoreId", System.Data.SqlDbType.Int).Value = storeId;
+            command.Parameters.Add("@ProductId", System.Data.SqlDbType.Int).Value = productId;
+
+            object? result = command.ExecuteScalar();
+            if (result is null || result == DBNull.Value)
+                throw new InvalidOperationException("Lagerposten findes ikke længere. Opdater lageroversigten, og prøv igen.");
+
+            return (DateTime)result;
+        }
+
+        public DateTime UpdateInventoryMinimumStock(int storeId, int productId, int minimumStock)
+        {
+            if (minimumStock < 0)
+                throw new ArgumentOutOfRangeException(nameof(minimumStock), "Minimumsantallet må ikke være negativt.");
+
+            using SqlConnection connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            const string sql = @"
+UPDATE Inventory
+SET MinimumStock = @MinimumStock,
+    LastUpdated = SYSDATETIME()
+OUTPUT INSERTED.LastUpdated
+WHERE StoreId = @StoreId AND ProductId = @ProductId;";
+
+            using SqlCommand command = new SqlCommand(sql, connection);
+            command.Parameters.Add("@MinimumStock", System.Data.SqlDbType.Int).Value = minimumStock;
+            command.Parameters.Add("@StoreId", System.Data.SqlDbType.Int).Value = storeId;
+            command.Parameters.Add("@ProductId", System.Data.SqlDbType.Int).Value = productId;
+
+            object? result = command.ExecuteScalar();
+            if (result is null || result == DBNull.Value)
+                throw new InvalidOperationException("Lagerposten findes ikke længere. Opdater lageroversigten, og prøv igen.");
+
+            return (DateTime)result;
+        }
+
         // UC3: Registrer varemodtagelse
         public int RegisterGoodsReceipt(
             int storeId, int productId, int quantity)

@@ -8,12 +8,52 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
+
         <DataGrid Grid.Column="1"
           Margin="10"
           ItemsSource="{Binding Products}"
-          AutoGenerateColumns="True"
-          IsReadOnly="True"/>
-        
+          AutoGenerateColumns="False"
+          IsReadOnly="True"
+          CanUserAddRows="False">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="Produkt"
+                            Binding="{Binding Name}"
+                            Width="2*"/>
+
+                <DataGridTextColumn Header="Kategori"
+                            Binding="{Binding CategoryName}"
+                            Width="*"/>
+
+                <DataGridTextColumn Header="Stregkode"
+                            Binding="{Binding Barcode}"
+                            Width="1.5*"/>
+
+                <DataGridTextColumn Header="Indkøbspris"
+                            Binding="{Binding PurchasePrice,
+                                      StringFormat={}{0:N2}}"
+                            Width="*"/>
+
+                <DataGridTextColumn Header="Salgspris"
+                            Binding="{Binding SellingPrice,
+                                      StringFormat={}{0:N2}}"
+                            Width="*"/>
+
+                <DataGridTextColumn Header="Holdbarhed (dage)"
+                            Binding="{Binding ShelfLife}"
+                            Width="SizeToHeader"/>
+
+                <DataGridCheckBoxColumn Header="Sæsonvare"
+                                Binding="{Binding IsSeasonal,
+                                          Mode=OneWay}"
+                                Width="*"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+
         <StackPanel Margin="20">
             <Label Content="Produktnavn"/>
             <TextBox Width="300"

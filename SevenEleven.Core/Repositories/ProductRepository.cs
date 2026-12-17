@@ -54,20 +54,37 @@ namespace SevenEleven.Core.Repositories
             connection.Open();
             command.ExecuteNonQuery();
         }
+
         public List<Product> GetAllProducts()
         {
             List<Product> products = new List<Product>();
 
-            string sql =
-                "SELECT ProductId, Name, Barcode, PurchasePrice, SellingPrice, ShelfLife, IsSeasonal, ProductCategoryId " +
-                "FROM dbo.Product " +
-                "ORDER BY Name;";
+            string sql = @"
+        SELECT
+            p.ProductId,
+            p.Name,
+            p.Barcode,
+            p.PurchasePrice,
+            p.SellingPrice,
+            p.ShelfLife,
+            p.IsSeasonal,
+            p.ProductCategoryId,
+            COALESCE(pc.Name, 'Ingen kategori') AS CategoryName
+        FROM dbo.Product p
+        LEFT JOIN dbo.ProductCategory pc
+            ON p.ProductCategoryId = pc.ProductCategoryId
+        ORDER BY p.Name;";
 
-            using SqlConnection connection = new SqlConnection(_connectionString);
-            using SqlCommand command = new SqlCommand(sql, connection);
+            using SqlConnection connection =
+                new SqlConnection(_connectionString);
+
+            using SqlCommand command =
+                new SqlCommand(sql, connection);
 
             connection.Open();
+
             using SqlDataReader reader = command.ExecuteReader();
+
             while (reader.Read())
             {
                 Product product = new Product(
@@ -78,12 +95,16 @@ namespace SevenEleven.Core.Repositories
                     reader.GetDecimal(4),
                     reader.GetInt32(5),
                     reader.GetBoolean(6),
+                    reader.GetString(8),
                     reader.IsDBNull(7) ? null : reader.GetInt32(7)
-                    );
+                );
+
                 products.Add(product);
             }
+
             return products;
         }
+
 
         public List<ProductCategory> GetCategories()
         {
